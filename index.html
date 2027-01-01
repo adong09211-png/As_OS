@@ -67,7 +67,7 @@
 </div>
 
 <div class="admin-top-bar">
-  <button onclick="showAdminPanel()">🛡️ Quản lý Server</button>
+  <button onclick="moKhoaAdmin()">🛡️ Quản lý Server</button>
   <button onclick="showAIPanel()">⭐ Asni AI</button>
 </div>
 
@@ -139,7 +139,7 @@
   <div class="tab" onclick="chuyenTab('ai')">⭐ Asni AI</div>
   <div class="tab" onclick="chuyenTab('edit')">🎨 AsEdit</div>
 </div>
-
+  
 <script>
 // ========== MẬT KHẨU ==========
 const MAT_KHAU_CHINH = "asni2026";
@@ -193,6 +193,17 @@ function banUser() {
     e.preventDefault();
   }
 }, { passive: false }); 
+
+const ADMIN_PASS = "Admin0909638"; // ĐỔI MẬT KHẨU Ở ĐÂY!
+
+function moKhoaAdmin() {
+  const nhap = prompt("🔒 Nhập mật khẩu Admin:");
+  if(nhap === ADMIN_PASS) {
+    document.getElementById('admin-panel').style.display = 'block';
+  } else {
+    alert("❌ Sai mật khẩu Admin!");
+  }
+}
 </script>
 </body>
 </html>

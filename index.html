@@ -34,14 +34,14 @@
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" id="tabWork" onclick="switchPage('work')">🔬 Công việc</button>
-  <button class="tab-btn" id="tabAdmin" onclick="switchPage('admin')">👑 Admin</button>
+  <button type="button" class="tab-btn active" id="tabWork" onclick="switchPage('work')">🔬 Công việc</button>
+  <button type="button" class="tab-btn" id="tabAdmin" onclick="switchPage('admin')">👑 Admin</button>
 </div>
 
 <div class="page active" id="pageWork">
   <h3>📋 Danh sách công việc</h3>
   <input type="text" id="taskInput" placeholder="Thêm công việc..." onkeypress="if(event.key==='Enter')addTask()">
-  <button onclick="addTask()" style="background:#4CAF50;color:#fff;margin-bottom:16px;">+ Thêm</button>
+  <button type="button" onclick="addTask()" style="background:#4CAF50;color:#fff;margin-bottom:16px;">+ Thêm</button>
   <div id="taskList"></div>
 </div>
 
@@ -50,7 +50,7 @@
   <div id="adminLogin">
     <p style="margin-bottom:8px;">🔒 Nhập mật khẩu quản trị để xem danh sách</p>
     <input type="password" id="adminPass" placeholder="Mật khẩu...">
-    <button onclick="verifyAdmin()" style="background:#7b2cbf;color:#fff;">Xác nhận</button>
+    <button type="button" onclick="verifyAdmin()" style="background:#7b2cbf;color:#fff;">Xác nhận</button>
   </div>
   <div id="adminData" style="display:none;">
     <h3>📋 Danh sách người dùng</h3>
@@ -68,13 +68,14 @@
   <p style="color:#aaa;">Nội dung trang chỉnh sửa ảnh sẽ ở đây...</p>
 </div>
 
-<div id="banModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);z-index:999;display:flex;align-items:center;justify-content:center;">
-  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;">
-    <h4 style="margin-bottom:12px;">⚠️ Xác nhận thao tác</h4>
-    <input type="password" id="banPass" placeholder="Nhập mật khẩu quản trị...">
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <button onclick="doBan()" style="background:#28a745;color:#fff;flex:1;">✅ Xác nhận</button>
-      <button onclick="closeBan()" style="background:#666;color:#fff;flex:1;">❌ Hủy</button>
+<!-- ✅ MODAL ĐÃ SỬA, display:none NGAY TỪ ĐẦU -->
+<div id="banModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;width:100%;">
+    <h4 style="margin-bottom:12px;color:#facc15;">⚠️ Xác nhận thao tác</h4>
+    <input type="password" id="banPass" placeholder="Nhập mật khẩu quản trị..." style="width:100%;padding:10px;border-radius:6px;border:none;background:#1f1f3a;color:#fff;margin-bottom:12px;">
+    <div style="display:flex;gap:10px;">
+      <button type="button" onclick="doBan()" style="background:#22c55e;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;">✅ Xác nhận</button>
+      <button type="button" onclick="closeBan()" style="background:#6b7280;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;">❌ Hủy</button>
     </div>
   </div>
 </div>
@@ -95,7 +96,7 @@
 const SUPABASE_URL = "https://nabezcemnxkqnjbcrfqe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Xh8QvvsoP0yvmcJi7A7xnA_X-QiNUdM";
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_PASS = "admin123";
+const ADMIN_PASS = "ilovecode";
 let banIndex = null;
 
 // Tạo ID thiết bị, lưu vào localStorage để không thay đổi mỗi lần tải trang
@@ -156,7 +157,7 @@ function renderTasks(){
   const list=document.getElementById('taskList');
   list.innerHTML='';
   tasks.forEach((t,i)=>{
-    list.innerHTML+=`<div class="task-item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"> <span style="${t.done?'text-decoration:line-through;opacity:0.6':''}">${t.text}</span> <button onclick="delTask(${i})" style="float:right;background:#dc3545;color:#fff;padding:2px 8px;font-size:13px;">×</button></div>`;
+    list.innerHTML+=`<div class="task-item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"> <span style="${t.done?'text-decoration:line-through;opacity:0.6':''}">${t.text}</span> <button type="button" onclick="delTask(${i})" style="float:right;background:#dc3545;color:#fff;padding:2px 8px;font-size:13px;">×</button></div>`;
   });
 }
 function addTask(){
@@ -186,11 +187,19 @@ async function renderVisitors(){
   const list=document.getElementById('userList');
   list.innerHTML='';
   visitors.forEach((u,i)=>{
-    list.innerHTML+=`<div class="visitor-card"><strong>ID:</strong> ${u.device_id}<br><strong>Thiết bị:</strong> ${u.device_name}<br><button style="margin-top:8px;padding:6px 14px;background:${u.banned?'#28a745':'#dc3545'};color:#fff;border:none;border-radius:6px;" onclick="openBan(${i})">${u.banned?'✅ Bỏ cấm':'🚫 Cấm'}</button></div>`;
+    list.innerHTML+=`<div class="visitor-card"><strong>ID:</strong> ${u.device_id}<br><strong>Thiết bị:</strong> ${u.device_name}<br><button type="button" style="margin-top:8px;padding:6px 14px;background:${u.banned?'#28a745':'#dc3545'};color:#fff;border:none;border-radius:6px;" onclick="openBan(${i})">${u.banned?'✅ Bỏ cấm':'🚫 Cấm'}</button></div>`;
   });
 }
-function openBan(i){banIndex=i;document.getElementById('banPass').value='';document.getElementById('banModal').style.display='flex';}
-function closeBan(){banIndex=null;document.getElementById('banModal').style.display='none';}
+function openBan(i){
+  banIndex = i;
+  document.getElementById('banPass').value = '';
+  document.getElementById('banModal').style.display = 'flex';
+}
+function closeBan(){
+  banIndex = null;
+  document.getElementById('banPass').value = '';
+  document.getElementById('banModal').style.display = 'none';
+}
 async function doBan(){
   const inp=document.getElementById('banPass').value;
   if(inp===ADMIN_PASS){

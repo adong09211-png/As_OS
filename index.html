@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+.admin-top-bar {
+  display:flex;
+  gap:10px;
+  padding:10px;
+}
+#admin-panel {
+  display:none;
+}
+.page {
+  display:none;
+}
+.page.active {
+  display:block;
+}
+.tab-bar {
+  display:flex;
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+}
+.tab {
+  flex:1;
+  text-align:center;
+  padding:12px;
+  cursor:pointer;
+}
+#login-screen {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:#111;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+.login-box {
+  background:#222;
+  padding:30px;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<!-- MÀN HÌNH ĐĂNG NHẬP -->
+<div id="login-screen">
+  <div class="login-box">
+    <h2>🔒 Nhập mật khẩu để mở App</h2>
+    <input type="password" id="appPassword" placeholder="Nhập mật khẩu..." style="width:100%;padding:10px;margin:10px 0;">
+    <button onclick="kiemTraMatKhau()" style="width:100%;padding:10px;">Mở App</button>
+  </div>
+</div>
+
+<div class="admin-top-bar">
+  <button onclick="showAdminPanel()">🛡️ Quản lý Server</button>
+  <button onclick="showAIPanel()">⭐ Asni AI</button>
+</div>
+
+<div id="admin-panel">
+  <h2>🛡️ Quản lý Server</h2>
+  <h3>Danh sách ID đã vào App</h3>
+  <div class="user-list"></div>
+  <h3>Danh sách ID đã bị Ban</h3>
+  <div class="ban-list"></div>
+  <button onclick="banUser()">🚫 Ban người dùng</button>
+</div>
+
+<div id="tab-ai" class="page active">
+  <!-- 👉 DÁN TOÀN BỘ ASNI AI CŨ CỦA ÔNG VÀO ĐÂY!!! -->
+</div>
+
+<div id="tab-edit" class="page">
+  <!-- 👉 DÁN TOÀN BỘ ASEDIT CŨ CỦA ÔNG VÀO ĐÂY!!! -->
+</div>
+
+<div class="tab-bar">
+  <div class="tab" onclick="chuyenTab('ai')">⭐ Asni AI</div>
+  <div class="tab" onclick="chuyenTab('edit')">🎨 AsEdit</div>
+</div>
+
+<script>
+// ========== MẬT KHẨU ==========
+const MAT_KHAU_CHINH = "asni2026";
+
+window.onload = function() {
+  const daDangNhap = localStorage.getItem('asni_da_mo');
+  if(daDangNhap === "ok") {
+    document.getElementById('login-screen').style.display = 'none';
+  }
+}
+
+function kiemTraMatKhau() {
+  const nhap = document.getElementById('appPassword').value;
+  if(nhap === MAT_KHAU_CHINH) {
+    localStorage.setItem('asni_da_mo', "ok");
+    document.getElementById('login-screen').style.display = 'none';
+  } else {
+    alert("❌ Mật khẩu sai!");
+  }
+}
+
+function showAdminPanel() {
+  document.getElementById('admin-panel').style.display = 'block';
+  document.getElementById('tab-ai').classList.remove('active');
+  document.getElementById('tab-edit').classList.remove('active');
+}
+
+function showAIPanel() {
+  document.getElementById('admin-panel').style.display = 'none';
+  chuyenTab('ai');
+}
+
+function chuyenTab(tenTab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  if(tenTab === 'ai') {
+    document.getElementById('tab-ai').classList.add('active');
+  }
+  if(tenTab === 'edit') {
+    document.getElementById('tab-edit').classList.add('active');
+  }
+}
+
+function banUser() {
+  const id = prompt('Nhập ID cần Ban:');
+  if(id) {
+    alert('Đã Ban ID: ' + id);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,469 +1,177 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Asni</title>
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Asni">
-<meta name="theme-color" content="#1a1f3a">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-html,body{height:100vh;overflow:hidden;background:#12172b;color:#e0e7ff}
-body{display:flex;flex-direction:column}
-
-.top-tabs{display:flex;gap:10px;padding:14px 16px;flex:none;justify-content:center}
-.top-tab{padding:13px 24px;border-radius:14px;border:none;font-size:15px;font-weight:600;cursor:pointer;opacity:.55;transition:.2s}
-.top-tab.active{opacity:1}
-.top-tab.work{background:linear-gradient(135deg,#2584f8,#1b6ad9);color:#fff}
-.top-tab.admin{background:linear-gradient(135deg,#b45309,#92400e);color:#fff}
-
-.container{flex:1;min-height:0;padding:0 16px 74px;display:flex;flex-direction:column}
-.page{display:none;flex-direction:column;flex:1;min-height:0}
-.page.active{display:flex}
-.card{background:rgba(42,49,85,.4);border-radius:24px;padding:18px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(10px)}
-.card-title{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#c7d2fe;margin-bottom:14px;flex:none}
-
-.form-group{margin-bottom:10px;flex:none}
-.label{font-size:13px;color:#94a3b8;margin-bottom:6px;display:block}
-.row{display:flex;gap:8px}
-.input{width:100%;padding:12px 14px;background:rgba(30,34,60,.6);border:none;border-radius:12px;color:#d4d8f0;font-size:15px;outline:none}
-.input::placeholder{color:#6366a8}
-.select{width:100%;padding:12px 14px;background:rgba(30,34,60,.6);border:none;border-radius:12px;color:#d4d8f0;font-size:15px;outline:none;appearance:none;-webkit-appearance:none;
-background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
-
-/* CHAT */
-.chat-box{flex:1;min-height:0;background:rgba(30,34,60,.35);border-radius:16px;margin-bottom:10px;overflow-y:auto;overflow-x:hidden;padding:14px}
-.msg{margin-bottom:10px;padding:11px 13px;border-radius:14px;max-width:85%;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:15px}
-.user{background:linear-gradient(135deg,#6366f1,#7c3aed);margin-left:auto;border-bottom-right-radius:4px}
-.ai{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.2);border-bottom-left-radius:4px}
-.msg .code-wrap{position:relative;margin:8px 0;max-width:100%}
-.msg pre.code{margin:0;background:#0b0f1a;border-radius:12px;padding:12px;overflow-x:auto;max-width:100%;
-font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.55;color:#86efac;white-space:pre}
-.code-copy{position:absolute;top:7px;right:7px;background:rgba(99,102,241,.45);border:none;color:#fff;font-size:11px;padding:4px 9px;border-radius:8px;cursor:pointer}
-.code-copy:active{transform:scale(.95)}
-
-.attach-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex:none;overflow-x:auto}
-.attach-btn{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#c7d2fe;border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.attach-btn:active{transform:scale(.96)}
-.media-chip{display:flex;align-items:center;gap:8px;background:rgba(30,34,60,.7);border-radius:12px;padding:6px 12px;font-size:13px;color:#cbd5e1;white-space:nowrap}
-.media-chip img{width:34px;height:34px;object-fit:cover;border-radius:8px}
-.media-chip button{background:none;border:none;color:#fca5a5;font-size:16px;cursor:pointer;margin-left:4px}
-
-.text-input{width:100%;padding:12px 14px;background:rgba(30,34,60,.6);border:none;border-radius:12px;color:#d4d8f0;font-size:15px;resize:none;outline:none;margin-bottom:12px;height:54px;flex:none}
-.btn-row{display:flex;gap:10px;flex:none}
-.btn{flex:1;padding:13px 16px;border-radius:12px;border:none;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.btn:active{transform:scale(.97)}
-.btn.send{background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff}
-.btn.clear{background:rgba(220,38,38,.15);color:#fca5a5}
-
-/* CÔNG VIỆC */
-.btn-add{flex:none;width:52px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#2584f8,#1b6ad9);color:#fff;font-size:20px;cursor:pointer}
-.task-list{flex:1;min-height:0;overflow-y:auto}
-.task{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(30,34,60,.5);border-radius:12px;margin-bottom:8px}
-.task input{width:20px;height:20px;accent-color:#2584f8}
-.task span{flex:1;font-size:15px;line-height:1.4}
-.task.done span{text-decoration:line-through;color:#64748b}
-.task button{background:none;border:none;color:#fca5a5;font-size:18px;cursor:pointer}
-.empty{color:#64748b;font-size:14px;text-align:center;padding:24px 0}
-
-/* ADMIN PANEL */
-.user-list{flex:1;min-height:0;overflow-y:auto;margin-top:8px}
-.user-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(30,34,60,.5);border-radius:10px;margin-bottom:6px}
-.user-info{flex:1}
-.user-id{font-size:11px;color:#94a3b8;font-family:Menlo,monospace}
-.user-name{font-size:14px;color:#e0e7ff;margin-top:2px}
-.user-ban{font-size:12px;color:#fca5a5;margin-top:2px}
-.admin-btn{padding:7px 10px;border-radius:8px;border:none;font-size:12px;cursor:pointer}
-.ban-btn{background:rgba(220,38,38,.25);color:#fca5a5}
-.unban-btn{background:rgba(16,185,129,.25);color:#86efac}
-
-/* AS EDIT */
-.upload-area{border:2px dashed rgba(236,72,153,.4);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:14px;cursor:pointer;flex:none}
-.upload-icon{font-size:36px;margin-bottom:8px}
-.upload-text{color:#94a3b8;font-size:14px;line-height:1.7}
-.preview-img{width:100%;max-height:200px;object-fit:contain;border-radius:16px;margin-bottom:12px;background:rgba(0,0,0,.2);display:none;flex:none;cursor:pointer}
-.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;flex:none}
-.tool-btn{background:rgba(236,72,153,.1);border:none;border-radius:12px;padding:10px 4px;text-align:center;color:#f9a8d4;cursor:pointer;font-size:11px}
-.tool-btn.active{background:rgba(236,72,153,.3)}
-.tool-icon{font-size:18px;margin-bottom:3px}
-.slider-container{margin-bottom:12px;display:none;flex:none}
-.slider-label{display:flex;justify-content:space-between;font-size:13px;color:#94a3b8;margin-bottom:6px}
-input[type=range]{width:100%;accent-color:#ec4899}
-.edit-btn-row{display:flex;gap:10px;flex:none}
-.edit-btn{flex:1;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer}
-.edit-btn.save{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
-.edit-btn.reset{background:rgba(107,114,128,.2);color:#d1d5db}
-
-/* BOTTOM NAV */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,23,43,.95);backdrop-filter:blur(10px);display:flex;border-top:1px solid rgba(99,102,241,.15);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0))}
-.nav-item{flex:1;text-align:center;cursor:pointer}
-.nav-item .icon{font-size:20px}
-.nav-item span{display:block;font-size:11px;margin-top:2px;color:#6b7280}
-.nav-item.active span{color:#c7d2fe}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>As_OS</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
+    body{background:#0f0f23;color:#fff;min-height:100vh;padding-bottom:80px;}
+    .tabs{display:flex;gap:12px;padding:20px;}
+    .tab-btn{padding:12px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;}
+    .tab-btn#tabWork{background:#1e5a9e;color:#fff;}
+    .tab-btn#tabAdmin{background:#b8860b;color:#fff;}
+    .tab-btn:not(.active){opacity:0.7;}
+    .page{padding:0 20px;display:none;}
+    .page.active{display:block;}
+    h2,h3{margin-bottom:16px;}
+    input{width:100%;padding:10px 12px;margin:8px 0;border-radius:8px;border:none;background:#1f1f3a;color:#fff;font-size:15px;}
+    button{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:12px 0;background:#16162e;border-top:1px solid #2a2a4e;}
+    .nav-item{text-align:center;cursor:pointer;opacity:0.6;}
+    .nav-item.active{opacity:1;font-weight:600;}
+    .nav-item div{font-size:22px;margin-bottom:4px;}
+    .visitor-card{padding:12px;margin:8px 0;background:#1a1a2e;border-radius:8px;}
+    .task-item{padding:8px 0;border-bottom:1px solid #2a2a4e;}
+  </style>
 </head>
 <body>
 
-<div class="top-tabs">
-  <button class="top-tab work" id="topWork" onclick="switchPage('work')">🔬 Công việc</button>
-  <button class="top-tab admin" id="topAdmin" onclick="switchPage('admin')">👑 Admin</button>
+<!-- Nút trên -->
+<div class="tabs">
+  <button class="tab-btn active" id="tabWork" onclick="switchPage('work')">🔬 Công việc</button>
+  <button class="tab-btn" id="tabAdmin" onclick="switchPage('admin')">👑 Admin</button>
 </div>
 
-<div class="container">
+<!-- Trang Công việc -->
+<div class="page active" id="pageWork">
+  <h3>📋 Danh sách công việc</h3>
+  <input type="text" id="taskInput" placeholder="Thêm công việc..." onkeypress="if(event.key==='Enter')addTask()">
+  <button onclick="addTask()" style="background:#4CAF50;color:#fff;margin-bottom:16px;">+ Thêm</button>
+  <div id="taskList"></div>
+</div>
 
-  <!-- CÔNG VIỆC -->
-  <div class="page" id="pageWork">
-    <div class="card">
-      <div class="card-title">🔬 Công việc</div>
-      <div class="row" style="margin-bottom:12px;flex:none">
-        <input id="taskInput" class="input" placeholder="Thêm việc cần làm...">
-        <button class="btn-add" onclick="addTask()">＋</button>
-      </div>
-      <div class="task-list" id="taskList"></div>
-    </div>
+<!-- Trang Admin -->
+<div class="page" id="pageAdmin">
+  <h2>👑 Bảng điều khiển Admin</h2>
+  <div id="adminLogin">
+    <p style="margin-bottom:8px;">🔒 Nhập mật khẩu quản trị để xem danh sách</p>
+    <input type="password" id="adminPass" placeholder="Mật khẩu...">
+    <button onclick="verifyAdmin()" style="background:#7b2cbf;color:#fff;">Xác nhận</button>
   </div>
-
-  <!-- ASNI AI -->
-  <div class="page active" id="pageAI">
-    <div class="card">
-      <div class="card-title">⭐ Asni AI</div>
-
-      <div class="form-group">
-        <div class="row">
-          <select id="aiModel" class="select">
-            <option value="llama-3.3-70b-versatile">🦙 Llama 3.3 70B</option>
-            <option value="meta-llama/llama-4-scout-17b-16e-instruct">👁️ Llama 4 Scout (Vision)</option>
-            <option value="qwen-2.5-32b">💠 Qwen 2.5 32B</option>
-            <option value="mixtral-8x7b-32768">🌀 Mixtral 8x7B</option>
-          </select>
-          <select id="aiMode" class="select">
-            <option>Trợ lý thông minh</option>
-            <option>Chuyên gia lập trình</option>
-            <option>Giải thích đơn giản</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="label">🔑 Groq API Key</label>
-        <input type="password" id="apiKey" class="input" placeholder="gsk_..." oninput="saveKey()">
-      </div>
-
-      <div class="chat-box" id="chatBox"></div>
-
-      <div class="attach-row">
-        <button class="attach-btn" onclick="document.getElementById('imgFile').click()">📎 Ảnh</button>
-        <button class="attach-btn" onclick="document.getElementById('vidFile').click()">🎬 Video</button>
-        <button class="attach-btn" onclick="document.getElementById('docFile').click()">📄 Tệp</button>
-        <div id="mediaChip" style="display:flex;gap:8px"></div>
-      </div>
-      <input type="file" id="imgFile" accept="image/*" style="display:none">
-      <input type="file" id="vidFile" accept="video/*" style="display:none">
-      <input type="file" id="docFile" accept=".txt,.md,.json,.js,.html,.css,.py,.java,.c" style="display:none">
-
-      <textarea id="inputMsg" class="text-input" placeholder="Nhập câu hỏi... (Enter = Gửi, Shift+Enter = Xuống dòng)"></textarea>
-
-      <div class="btn-row">
-        <button class="btn send" onclick="sendMessage()">🚀 Gửi</button>
-        <button class="btn clear" onclick="clearChat()">🗑️ Xóa</button>
-      </div>
-    </div>
+  <div id="adminData" style="display:none;">
+    <h3>📋 Danh sách người dùng</h3>
+    <div id="userList"></div>
   </div>
+</div>
 
-  <!-- ADMIN PANEL -->
-  <div class="page" id="pageAdmin">
-    <div class="card">
-      <div class="card-title">👑 Admin Panel</div>
-      <div class="form-group">
-        <label class="label">👤 Tên người dùng mới</label>
-        <input id="newUserName" class="input" placeholder="Nhập tên...">
-      </div>
-      <div class="form-group">
-        <label class="label">🔒 Mật khẩu</label>
-        <input type="password" id="newUserPass" class="input" placeholder="Mật khẩu...">
-      </div>
-      <div class="btn-row" style="margin-bottom:10px;flex:none">
-        <button class="btn send" onclick="createUser()">➕ Tạo tài khoản</button>
-      </div>
-      <div class="user-list" id="userList"></div>
-    </div>
-  </div>
+<!-- Trang Asni AI -->
+<div class="page" id="pageAi">
+  <h3>⭐ Asni AI</h3>
+  <p style="color:#aaa;">Nội dung trang AI sẽ ở đây...</p>
+</div>
 
-  <!-- AS EDIT -->
-  <div class="page" id="pageEdit">
-    <div class="card">
-      <div class="card-title">🎨 AsEdit</div>
+<!-- Trang AsEdit -->
+<div class="page" id="pageEdit">
+  <h3>🎨 AsEdit</h3>
+  <p style="color:#aaa;">Nội dung trang chỉnh sửa ảnh sẽ ở đây...</p>
+</div>
 
-      <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-        <div class="upload-icon">📸</div>
-        <div class="upload-text"><b>Tải ảnh lên để chỉnh sửa</b><br>Nhấn vào đây để chọn ảnh<br>JPG • PNG • WEBP</div>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="loadImage(event)">
-
-      <img id="previewImg" class="preview-img" alt="Ảnh xem trước" onclick="document.getElementById('fileInput').click()">
-
-      <div class="tools-grid" id="toolsGrid" style="display:none">
-        <button class="tool-btn" data-tool="brightness" onclick="selectTool('brightness')"><div class="tool-icon">☀️</div>Độ sáng</button>
-        <button class="tool-btn" data-tool="contrast" onclick="selectTool('contrast')"><div class="tool-icon">◐</div>Tương phản</button>
-        <button class="tool-btn" data-tool="saturate" onclick="selectTool('saturate')"><div class="tool-icon">🎨</div>Màu sắc</button>
-        <button class="tool-btn" data-tool="grayscale" onclick="selectTool('grayscale')"><div class="tool-icon">⬛</div>Trắng đen</button>
-        <button class="tool-btn" data-tool="blur" onclick="selectTool('blur')"><div class="tool-icon">💨</div>Làm mờ</button>
-        <button class="tool-btn" data-tool="rotate" onclick="selectTool('rotate')"><div class="tool-icon">🔄</div>Xoay ảnh</button>
-        <button class="tool-btn" data-tool="flipH" onclick="toggleFlip('flipH')"><div class="tool-icon">↔️</div>Lật ngang</button>
-        <button class="tool-btn" data-tool="flipV" onclick="toggleFlip('flipV')"><div class="tool-icon">↕️</div>Lật dọc</button>
-      </div>
-
-      <div class="slider-container" id="sliderContainer">
-        <div class="slider-label"><span id="sliderLabel">Giá trị</span><span id="sliderValue">0</span></div>
-        <input type="range" id="editSlider" min="0" max="100" value="0" oninput="applyFilter(this.value)">
-      </div>
-
-      <div class="edit-btn-row" id="editActions" style="display:none">
-        <button class="edit-btn reset" onclick="resetEdit()">↩️ Hoàn tác</button>
-        <button class="edit-btn save" onclick="saveImage()">💾 Lưu ảnh</button>
-      </div>
+<!-- Modal xác nhận cấm -->
+<div id="banModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;">
+    <h4 style="margin-bottom:12px;">⚠️ Xác nhận thao tác</h4>
+    <input type="password" id="banPass" placeholder="Nhập mật khẩu quản trị...">
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="doBan()" style="background:#28a745;color:#fff;flex:1;">✅ Xác nhận</button>
+      <button onclick="closeBan()" style="background:#666;color:#fff;flex:1;">❌ Hủy</button>
     </div>
   </div>
 </div>
 
+<!-- Thanh điều hướng dưới -->
 <div class="bottom-nav">
-  <div class="nav-item active" id="navAI" onclick="switchPage('ai')"><div class="icon">⭐</div><span>Asni AI</span></div>
-  <div class="nav-item" id="navEdit" onclick="switchPage('edit')"><div class="icon">🎨</div><span>AsEdit</span></div>
+  <div class="nav-item active" onclick="switchPage('ai')">
+    <div>⭐</div>
+    <span>Asni AI</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('edit')">
+    <div>🎨</div>
+    <span>AsEdit</span>
+  </div>
 </div>
 
 <script>
-/* ================= CHUYỂN TRANG ================= */
+// === CẤU HÌNH ===
+const ADMIN_PASS = "admin123"; // Đổi mật khẩu quản trị tại đây
+let banIndex = null;
+
+// === CHUYỂN TRANG ===
 const PAGES = {
-  work: { page: 'pageWork', topTab: 'topWork' },
-  ai: { page: 'pageAI', bottomNav: 'navAI' },
-  admin: { page: 'pageAdmin', topTab: 'topAdmin' },
-  edit: { page: 'pageEdit', bottomNav: 'navEdit' }
+  work: {page:'pageWork',tab:'tabWork',nav:null},
+  admin: {page:'pageAdmin',tab:'tabAdmin',nav:null},
+  ai: {page:'pageAi',tab:null,nav:0},
+  edit: {page:'pageEdit',tab:null,nav:1}
 };
-
-function switchPage(p) {
-  // Ẩn tất cả trang
-  document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
-  // Bỏ active tất cả nút trên
-  document.querySelectorAll('.top-tab').forEach(e => e.classList.remove('active'));
-  // Bỏ active tất cả nút dưới
-  document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
-
-  // Hiện trang cần
-  const target = PAGES[p];
-  document.getElementById(target.page).classList.add('active');
-  if (target.topTab) document.getElementById(target.topTab).classList.add('active');
-  if (target.bottomNav) document.getElementById(target.bottomNav).classList.add('active');
-
-  if (p === 'admin') renderUsers();
-}
-
-/* ================= CÔNG VIỆC ================= */
-let tasks = JSON.parse(localStorage.getItem('asniTasks') || '[]');
-function saveTasks() { localStorage.setItem('asniTasks', JSON.stringify(tasks)); }
-function renderTasks() {
-  const list = document.getElementById('taskList');
-  if(!list) return;
-  list.innerHTML = '';
-  tasks.forEach((t, i) => {
-    list.innerHTML += `
-      <div class="task">
-        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
-        <span style="${t.done?'text-decoration:line-through':''}">${t.text}</span>
-        <button onclick="deleteTask(${i})">×</button>
-      </div>
-    `;
+function switchPage(name){
+  Object.entries(PAGES).forEach(([key,val])=>{
+    document.getElementById(val.page).style.display=key===name?'block':'none';
+    document.getElementById(val.page).classList.toggle('active',key===name);
+    if(val.tab)document.getElementById(val.tab).classList.toggle('active',key===name);
+  });
+  document.querySelectorAll('.bottom-nav .nav-item').forEach((n,i)=>{
+    n.classList.toggle('active',PAGES[name].nav===i);
   });
 }
-function addTask() {
-  const input = document.getElementById('taskInput');
-  if(!input || !input.value.trim()) return;
-  tasks.push({text: input.value.trim(), done: false});
-  input.value = '';
-  saveTasks();
-  renderTasks();
-}
-function toggleTask(i) {
-  tasks[i].done = !tasks[i].done;
-  saveTasks();
-  renderTasks();
-}
-function deleteTask(i) {
-  tasks.splice(i, 1);
-  saveTasks();
-  renderTasks();
-}
 
-/* ================= ADMIN PANEL ================= */
-let users = JSON.parse(localStorage.getItem('asniUsers') || '[]');
-function saveUsers() { localStorage.setItem('asniUsers', JSON.stringify(users)); }
-function renderUsers() {
-  const list = document.getElementById('userList');
-  if(!list) return;
-  list.innerHTML = '';
-  users.forEach((u, i) => {
-    list.innerHTML += `
-      <div class="user-card">
-        <div class="user-info">
-          <div class="user-name">${u.name}</div>
-          <div class="user-id">ID: ${u.id}</div>
-        </div>
-        <button class="admin-btn ${u.banned?'unban-btn':'ban-btn'}" onclick="toggleBan(${i})">
-          ${u.banned?'Bỏ cấm':'Cấm'}
-        </button>
-      </div>
-    `;
+// === CÔNG VIỆC ===
+let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+function saveTasks(){localStorage.setItem('tasks',JSON.stringify(tasks));}
+function renderTasks(){
+  const list=document.getElementById('taskList');
+  list.innerHTML='';
+  tasks.forEach((t,i)=>{
+    list.innerHTML+=`<div class="task-item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"> <span style="${t.done?'text-decoration:line-through;opacity:0.6':''}">${t.text}</span> <button onclick="delTask(${i})" style="float:right;background:#dc3545;color:#fff;padding:2px 8px;font-size:13px;">×</button></div>`;
   });
 }
-function createUser() {
-  const name = document.getElementById('newUserName');
-  const pass = document.getElementById('newUserPass');
-  if(!name || !pass || !name.value.trim()) return;
-  users.push({
-    id: Date.now(),
-    name: name.value.trim(),
-    password: pass.value,
-    banned: false
+function addTask(){
+  const inp=document.getElementById('taskInput');
+  if(!inp.value.trim())return;
+  tasks.push({text:inp.value.trim(),done:false});
+  inp.value='';saveTasks();renderTasks();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks();renderTasks();}
+function delTask(i){tasks.splice(i,1);saveTasks();renderTasks();}
+
+// === ADMIN PANEL ===
+let visitors = JSON.parse(localStorage.getItem('visitors')||'[]');
+if(!visitors.length)visitors=[
+  {id:'USR-001',device:'iPhone 11 Pro',banned:false},
+  {id:'USR-002',device:'Samsung Galaxy S24',banned:false},
+  {id:'USR-003',device:'Xiaomi Redmi Note 13',banned:false},
+  {id:'USR-004',device:'MacBook Pro 16',banned:false}
+],saveVisitors();
+function saveVisitors(){localStorage.setItem('visitors',JSON.stringify(visitors));}
+function verifyAdmin(){
+  const inp=document.getElementById('adminPass').value;
+  if(inp===ADMIN_PASS){
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminData').style.display='block';
+    renderVisitors();
+  }else alert('❌ Mật khẩu sai!');
+}
+function renderVisitors(){
+  const list=document.getElementById('userList');
+  list.innerHTML='';
+  visitors.forEach((u,i)=>{
+    list.innerHTML+=`<div class="visitor-card"><strong>ID:</strong> ${u.id}<br><strong>Thiết bị:</strong> ${u.device}<br><button style="margin-top:8px;padding:6px 14px;background:${u.banned?'#28a745':'#dc3545'};color:#fff;border:none;border-radius:6px;" onclick="openBan(${i})">${u.banned?'✅ Bỏ cấm':'🚫 Cấm'}</button></div>`;
   });
-  name.value = '';
-  pass.value = '';
-  saveUsers();
-  renderUsers();
 }
-function toggleBan(i) {
-  users[i].banned = !users[i].banned;
-  saveUsers();
-  renderUsers();
-}
-
-/* ================= ASNI AI — CHAT & GỬI TẬP ================= */
-let apiKey = localStorage.getItem('groqKey') || '';
-document.getElementById('apiKey')?.addEventListener('input', e => {
-  apiKey = e.target.value;
-  localStorage.setItem('groqKey', apiKey);
-});
-function saveKey() {
-  const keyInput = document.getElementById('apiKey');
-  if(keyInput) {
-    apiKey = keyInput.value;
-    localStorage.setItem('groqKey', apiKey);
-  }
-}
-let attachedFiles = [];
-function handleFileSelect(inputId, chipClass) {
-  const input = document.getElementById(inputId);
-  if(!input || !input.files.length) return;
-  for(let f of input.files) {
-    attachedFiles.push(f);
-    const chip = document.createElement('span');
-    chip.className = 'media-chip';
-    chip.textContent = f.name;
-    chip.innerHTML += '<button>×</button>';
-    chip.querySelector('button').onclick = () => chip.remove();
-    document.getElementById('mediaChip').appendChild(chip);
-  }
-  input.value = '';
-}
-document.getElementById('imgFile').onchange = () => handleFileSelect('imgFile', 'media-chip');
-document.getElementById('vidFile').onchange = () => handleFileSelect('vidFile', 'media-chip');
-document.getElementById('docFile').onchange = () => handleFileSelect('docFile', 'media-chip');
-
-async function sendMessage() {
-  const input = document.getElementById('inputMsg');
-  const chatBox = document.getElementById('chatBox');
-  if(!input || !chatBox) return;
-  const text = input.value.trim();
-  if(!text && attachedFiles.length === 0) return;
-
-  // Thêm tin nhắn người dùng
-  chatBox.innerHTML += `<div class="msg user">${text}</div>`;
-  input.value = '';
-  attachedFiles = [];
-  document.querySelectorAll('.media-chip').forEach(c => c.remove());
-
-  // Phản hồi giả
-  setTimeout(() => {
-    chatBox.innerHTML += `<div class="msg ai">Đã nhận tin nhắn của bạn! ✅</div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }, 500);
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
-function clearChat() {
-  const chatBox = document.getElementById('chatBox');
-  if(chatBox) chatBox.innerHTML = '';
+function openBan(i){banIndex=i;document.getElementById('banPass').value='';document.getElementById('banModal').style.display='flex';}
+function closeBan(){banIndex=null;document.getElementById('banModal').style.display='none';}
+function doBan(){
+  const inp=document.getElementById('banPass').value;
+  if(inp===ADMIN_PASS){
+    visitors[banIndex].banned=!visitors[banIndex].banned;
+    saveVisitors();renderVisitors();closeBan();
+    alert('✅ Thao tác thành công!');
+  }else alert('❌ Mật khẩu sai!');
 }
 
-/* ================= AS EDIT — CHỈNH SỬA ẢNH ================= */
-let currentImage = null;
-document.getElementById('fileInput')?.addEventListener('change', e => {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = evt => {
-    currentImage = new Image();
-    currentImage.src = evt.target.result;
-    currentImage.onload = () => {
-      document.getElementById('previewImg').src = evt.target.result;
-      document.getElementById('previewImg').style.display = 'block';
-      document.getElementById('uploadArea').style.display = 'none';
-      document.getElementById('toolsGrid').style.display = 'grid';
-    };
-  };
-  reader.readAsDataURL(file);
-});
-
-let currentTool = null;
-function selectTool(tool) {
-  currentTool = tool;
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-}
-function applyFilter(v) {
-  if(!currentImage) return;
-  const img = document.getElementById('previewImg');
-  switch(currentTool) {
-    case 'brightness': img.style.filter = `brightness(${50 + Number(v)*1.5}%)`; break;
-    case 'contrast': img.style.filter = `contrast(${50 + Number(v)*1.5}%)`; break;
-    case 'saturate': img.style.filter = `saturate(${50 + Number(v)*1.5}%)`; break;
-    case 'grayscale': img.style.filter = `grayscale(${Number(v)}%)`; break;
-    case 'blur': img.style.filter = `blur(${Number(v)/10}px)`; break;
-  }
-}
-let flipH = false, flipV = false;
-function toggleFlip(dir) {
-  if(dir === 'flipH') flipH = !flipH;
-  if(dir === 'flipV') flipV = !flipV;
-  const img = document.getElementById('previewImg');
-  img.style.transform = `scaleX(${flipH?-1:1}) scaleY(${flipV?-1:1})`;
-}
-function resetEdit() {
-  document.getElementById('previewImg').style.display = 'none';
-  document.getElementById('uploadArea').style.display = 'block';
-  document.getElementById('toolsGrid').style.display = 'none';
-  document.getElementById('sliderContainer').style.display = 'none';
-  document.getElementById('editActions').style.display = 'none';
-  currentImage = null;
-}
-function saveImage() {
-  const img = document.getElementById('previewImg');
-  if(!img || img.style.display === 'none') return;
-  const a = document.createElement('a');
-  a.href = img.src;
-  a.download = 'edited-image.png';
-  a.click();
-}
-
-/* ================= KHỞI TẠO MẶC ĐỊNH ================= */
-document.addEventListener('DOMContentLoaded', function(){
-  switchPage('ai');
-  renderTasks();
-  renderUsers();
-  const savedKey = localStorage.getItem('groqKey');
-  if(savedKey && document.getElementById('apiKey')) {
-    document.getElementById('apiKey').value = savedKey;
-  }
+// === KHỞI TẠO ===
+document.addEventListener('DOMContentLoaded',()=>{
+  switchPage('work');renderTasks();
 });
 </script>
+</body>
+</html>

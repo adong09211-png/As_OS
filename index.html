@@ -204,6 +204,99 @@ function moKhoaAdmin() {
     alert("❌ Sai mật khẩu Admin!");
   }
 }
+  // ========== HỆ THỐNG NGƯỜI DÙNG & BAN ==========
+// Tạo ID duy nhất cho người dùng hiện tại
+const USER_ID = 'user_' + Math.random().toString(36).substring(2, 10);
+
+// Lấy danh sách từ localStorage
+function getUsers() {
+  return JSON.parse(localStorage.getItem('app_users') || '[]');
+}
+
+function getBannedList() {
+  return JSON.parse(localStorage.getItem('banned_users') || '[]');
+}
+
+// Kiểm tra xem người dùng hiện tại có bị Ban không
+function checkBanned() {
+  const banned = getBannedList();
+  if (banned.includes(USER_ID)) {
+    document.body.innerHTML = '<div style="padding:20px;text-align:center;"><h1>🚫 Bị từ chối truy cập</h1><p>Bạn đã bị quản lý cấm sử dụng ứng dụng.</p></div>';
+    return false;
+  }
+  return true;
+}
+
+// Thêm người dùng mới vào danh sách
+function addUser() {
+  let users = getUsers();
+  const exists = users.find(u => u.id === USER_ID);
+  if (!exists) {
+    users.unshift({
+      id: USER_ID,
+      time: new Date().toLocaleString('vi-VN')
+    });
+    localStorage.setItem('app_users', JSON.stringify(users));
+  }
+}
+
+// Cập nhật hiển thị danh sách trong bảng quản lý
+function renderUserLists() {
+  const users = getUsers();
+  const banned = getBannedList();
+  
+  // Hiển thị danh sách đã vào App
+  const userListEl = document.querySelector('.user-list');
+  if (userListEl) {
+    if (users.length === 0) {
+      userListEl.innerHTML = '<p>Chưa có ai vào App</p>';
+    } else {
+      userListEl.innerHTML = users.map(u => 
+        `<div style="padding:4px 0; border-bottom:1px solid #eee;">🟢 ${u.id} <small>(${u.time})</small></div>`
+      ).join('');
+    }
+  }
+  
+  // Hiển thị danh sách đã bị Ban
+  const banListEl = document.querySelector('.ban-list');
+  if (banListEl) {
+    if (banned.length === 0) {
+      banListEl.innerHTML = '<p>Chưa có ai bị Ban</p>';
+    } else {
+      banListEl.innerHTML = banned.map(id => 
+        `<div style="padding:4px 0; border-bottom:1px solid #eee;">🔴 ${id}</div>`
+      ).join('');
+    }
+  }
+}
+
+// Ghi đè hàm banUser để lưu vào danh sách
+function banUser() {
+  const id = prompt('Nhập ID người dùng cần Ban:');
+  if (!id) return;
+  
+  if (id === USER_ID) {
+    alert('❌ Không thể tự Ban chính mình!');
+    return;
+  }
+  
+  let banned = getBannedList();
+  if (!banned.includes(id)) {
+    banned.push(id);
+    localStorage.setItem('banned_users', JSON.stringify(banned));
+    alert('✅ Đã Ban: ' + id);
+    renderUserLists();
+  } else {
+    alert('Người dùng này đã bị Ban trước đó!');
+  }
+}
+
+// Chạy khi trang tải xong
+window.onload = function() {
+  if (!checkBanned()) return;
+  addUser();
+  renderUserLists();
+};
 </script>
 </body>
 </html>

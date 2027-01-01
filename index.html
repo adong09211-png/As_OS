@@ -98,12 +98,28 @@
     const apiKeyInput = document.getElementById('apiKey');
     const userInput = document.getElementById('userInput');
 
-    function addMessage(text, isUser) {
-      const div = document.createElement('div');
-      div.className = 'chat-message ' + (isUser ? 'user-msg' : 'ai-msg');
-      div.textContent = text;
-      chatArea.appendChild(div);
+    // Tải lịch sử chat khi mở trang
+    let chatHistory = JSON.parse(localStorage.getItem('asniChat') || '[]');
+
+    function renderAllMessages() {
+      chatArea.innerHTML = '';
+      chatHistory.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'chat-message ' + (item.isUser ? 'user-msg' : 'ai-msg');
+        div.textContent = item.text;
+        chatArea.appendChild(div);
+      });
       chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function saveChat() {
+      localStorage.setItem('asniChat', JSON.stringify(chatHistory));
+    }
+
+    function addMessage(text, isUser) {
+      chatHistory.push({text, isUser});
+      saveChat();
+      renderAllMessages();
     }
 
     async function sendMessage() {
@@ -129,17 +145,26 @@
           })
         });
         const data = await res.json();
-        chatArea.lastChild.remove();
-        addMessage(data.choices[0].message.content, false);
+        chatHistory.pop();
+        chatHistory.push({text: data.choices[0].message.content, isUser: false});
+        saveChat();
+        renderAllMessages();
       } catch(err) {
-        chatArea.lastChild.remove();
-        addMessage('Lỗi kết nối! Kiểm tra lại API Key', false);
+        chatHistory.pop();
+        chatHistory.push({text: 'Lỗi kết nối! Kiểm tra lại API Key', isUser: false});
+        saveChat();
+        renderAllMessages();
       }
     }
 
     function clearChat() {
-      chatArea.innerHTML = '';
+      chatHistory = [];
+      saveChat();
+      renderAllMessages();
     }
+
+    // Khởi tạo khi tải trang
+    renderAllMessages();
   </script>
 </body>
 </html>

@@ -73,8 +73,21 @@
   <button onclick="banUser()">🚫 Ban người dùng</button>
 </div>
 
-<div id="tab-ai" class="page active">
-  <!-- 👉 DÁN TOÀN BỘ ASNI AI CŨ CỦA ÔNG VÀO ĐÂY!!! -->
+<div id="tab-ai" class="page">
+    <div class="card">
+      <h2>💫 Asni AI </h2>
+      <input type="password" id="groqKey" placeholder="Dán Groq API Key (gsk_...) tại đây" onchange="localStorage.setItem('groq_key', this.value)">
+      <select id="aiMode">
+        <option value="Bạn là Asni AI, trợ lý AI thông minh, ngắn gọn, tự nhiên và thân thiện.">🧠 Chế độ: Trợ lý thông minh (Mặc định)</option>
+        <option value="Bạn là chuyên gia lập trình Web/App tối ưu cho iPhone. Hãy viết code sạch, gọn và giải thích dễ hiểu.">💻 Chế độ: Chuyên gia Code & IT</option>
+        <option value="Bạn là huấn luyện viên chiến thuật và tối ưu thiết lập Game (Free Fire, Genshin Impact). Trả lời thực chiến, ngắn gọn.">🎮 Chế độ: Chuyên gia Game</option>
+      </select>
+      <div class="chat-box" id="chatBox"></div>
+      <textarea id="aiPrompt" rows="2" placeholder="Nhập câu hỏi (bấm Nhập trên bàn phím để xuống dòng)..."></textarea>
+      <button id="aiBtn" onclick="askAsni()">🚀 Gửi cho Asni AI</button>
+      <button onclick="xoaLichSuChat()">🗑️ Xóa lịch sử</button>
+    </div>
+  </div>
 </div>
 
 <div id="tab-edit" class="page">

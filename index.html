@@ -2,6 +2,12 @@
 <html>
 <head>
 <style>
+  body {
+  overflow: hidden;
+}
+.chat-box, .card {
+  overflow-y: auto;
+}
 .admin-top-bar {
   display:flex;
   gap:10px;
@@ -181,6 +187,11 @@ function banUser() {
     alert('Đã Ban ID: ' + id);
   }
 }
+ document.addEventListener('touchmove', function(e) {
+  if (!e.target.closest('.chat-box') && !e.target.closest('textarea') && !e.target.closest('button')) {
+    e.preventDefault();
+  }
+}, { passive: false }); 
 </script>
 </body>
 </html>

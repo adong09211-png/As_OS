@@ -2,10 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Asni AI</title>
   
-  <!-- PWA -->
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,276 +12,134 @@
   <meta name="theme-color" content="#6366f1">
   
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}
+    html,body{height:100vh;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);color:#f8fafc}
 
-    body {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      min-height: 100vh;
-      color: #f8fafc;
-      padding-bottom: 90px;
-    }
+    .top-nav{display:flex;gap:8px;padding:12px 16px}
+    .nav-btn{flex:1;padding:10px 12px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+    .nav-btn.server{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+    .nav-btn.ai{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff}
+    .nav-btn:active{transform:scale(.97)}
 
-    /* === TOP NAV === */
-    .top-nav {
-      display: flex;
-      gap: 12px;
-      padding: 16px 20px;
-    }
+    .container{padding:0 16px;height:calc(100vh - 150px);display:flex;flex-direction:column}
+    .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;flex:1;display:flex;flex-direction:column;overflow:hidden}
+    
+    .app-title{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#a5b4fc;margin-bottom:16px}
+    .app-title span{font-size:18px}
 
-    .nav-btn {
-      flex: 1;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: none;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
+    .input-group{margin-bottom:12px}
+    .label{font-size:13px;color:#94a3b8;margin-bottom:6px;display:block}
+    .input-field{width:100%;padding:10px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#e0e7ff;font-size:14px;outline:none}
+    .input-field:focus{border-color:#6366f1}
+    .mode-select{width:100%;padding:10px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#e0e7ff;font-size:14px;outline:none}
 
-    .nav-btn.server {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: white;
-    }
+    .chat-area{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:12px;overflow-y:auto;padding:12px}
+    .chat-message{margin-bottom:10px;padding:10px;border-radius:10px;max-width:85%}
+    .user-msg{background:#6366f1;margin-left:auto}
+    .ai-msg{background:rgba(255,255,255,0.1)}
+    .chat-input{width:100%;padding:10px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#e0e7ff;font-size:14px;resize:none;outline:none;margin-bottom:12px;height:70px}
 
-    .nav-btn.ai {
-      background: linear-gradient(135deg, #8b5cf6, #6366f1);
-      color: white;
-    }
+    .btn-row{display:flex;gap:8px}
+    .btn{flex:1;padding:10px 16px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+    .btn.primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+    .btn.secondary{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.25)}
+    .btn:active{transform:scale(.97)}
 
-    .nav-btn:active {
-      transform: scale(0.97);
-      opacity: 0.9;
-    }
+    .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,.9);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,16px);height:70px}
+    .tab-item{text-align:center;color:#64748b;font-size:11px}
+    .tab-item.active{color:#a5b4fc}
+    .tab-icon{font-size:18px;margin-bottom:2px}
 
-    /* === MAIN CARD === */
-    .container {
-      padding: 0 16px;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 24px;
-      backdrop-filter: blur(10px);
-    }
-
-    .app-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 26px;
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-bottom: 24px;
-    }
-
-    .app-title span {
-      font-size: 22px;
-    }
-
-    /* === INPUTS === */
-    .input-group {
-      margin-bottom: 20px;
-    }
-
-    .label {
-      font-size: 14px;
-      color: #94a3b8;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: #e0e7ff;
-      font-size: 15px;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    .input-field:focus {
-      border-color: #6366f1;
-      background: rgba(99, 102, 241, 0.08);
-    }
-
-    .mode-select {
-      width: 100%;
-      padding: 12px 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: #e0e7ff;
-      font-size: 15px;
-      outline: none;
-    }
-
-    /* === CHAT BOX === */
-    .chat-area {
-      width: 100%;
-      height: 280px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      margin-bottom: 16px;
-      overflow-y: auto;
-      padding: 16px;
-    }
-
-    .chat-input {
-      width: 100%;
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: #e0e7ff;
-      font-size: 15px;
-      resize: none;
-      outline: none;
-      margin-bottom: 16px;
-    }
-
-    /* === BOTTOM BUTTONS === */
-    .btn-row {
-      display: flex;
-      gap: 12px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 14px 20px;
-      border-radius: 12px;
-      border: none;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn.primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: white;
-    }
-
-    .btn.secondary {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.25);
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    /* === BOTTOM TAB === */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 25px;
-    }
-
-    .tab-item {
-      text-align: center;
-      color: #64748b;
-      font-size: 12px;
-    }
-
-    .tab-item.active {
-      color: #a5b4fc;
-    }
-
-    .tab-icon {
-      font-size: 20px;
-      margin-bottom: 2px;
-    }
-
-    /* Placeholder text color */
-    ::placeholder {
-      color: #64748b;
-    }
+    ::placeholder{color:#64748b}
   </style>
 </head>
 <body>
 
-  <!-- Top Nav -->
   <div class="top-nav">
     <button class="nav-btn server">🛡️ Quản lý Server</button>
     <button class="nav-btn ai">⭐ Asni AI</button>
   </div>
 
-  <!-- Main Content -->
   <div class="container">
     <div class="card">
-      <div class="app-title">
-        <span>⭐</span> Asni AI
-      </div>
+      <div class="app-title"><span>⭐</span> Asni AI</div>
 
-      <!-- API Key -->
       <div class="input-group">
         <label class="label">🔑 Groq API Key</label>
-        <input type="password" class="input-field" placeholder="gsk_...">
+        <input type="password" id="apiKey" class="input-field" placeholder="gsk_...">
       </div>
 
-      <!-- Mode Select -->
       <div class="input-group">
         <label class="label">🧠 Chế độ</label>
-        <select class="mode-select">
-          <option>Trợ lý thông minh (Mặc định)</option>
+        <select id="aiMode" class="mode-select">
+          <option>Trợ lý thông minh</option>
           <option>Chuyên gia lập trình</option>
           <option>Giải thích đơn giản</option>
         </select>
       </div>
 
-      <!-- Chat Area -->
-      <div class="chat-area" id="chatArea">
-        <!-- Tin nhắn sẽ hiện ở đây -->
-      </div>
+      <div class="chat-area" id="chatArea"></div>
+      <textarea id="userInput" class="chat-input" placeholder="Nhập câu hỏi..."></textarea>
 
-      <!-- Input -->
-      <textarea class="chat-input" rows="2" placeholder="Nhập câu hỏi..."></textarea>
-
-      <!-- Buttons -->
       <div class="btn-row">
-        <button class="btn primary">🚀 Gửi cho Asni AI</button>
-        <button class="btn secondary">🗑️ Xóa lịch sử</button>
+        <button class="btn primary" onclick="sendMessage()">🚀 Gửi</button>
+        <button class="btn secondary" onclick="clearChat()">🗑️ Xóa</button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Tab Bar -->
   <div class="bottom-bar">
-    <div class="tab-item active">
-      <div class="tab-icon">⭐</div>
-      <div>Asni AI</div>
-    </div>
-    <div class="tab-item">
-      <div class="tab-icon">🎨</div>
-      <div>AsEdit</div>
-    </div>
+    <div class="tab-item active"><div class="tab-icon">⭐</div><div>Asni AI</div></div>
+    <div class="tab-item"><div class="tab-icon">🎨</div><div>AsEdit</div></div>
   </div>
 
   <script>
-    // Nút xóa lịch sử
-    document.querySelector('.btn.secondary').addEventListener('click', () => {
-      document.getElementById('chatArea').innerHTML = '';
-    });
+    const chatArea = document.getElementById('chatArea');
+    const apiKeyInput = document.getElementById('apiKey');
+    const userInput = document.getElementById('userInput');
+
+    function addMessage(text, isUser) {
+      const div = document.createElement('div');
+      div.className = 'chat-message ' + (isUser ? 'user-msg' : 'ai-msg');
+      div.textContent = text;
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const key = apiKeyInput.value.trim();
+      const msg = userInput.value.trim();
+      if (!key) { alert('Vui lòng nhập Groq API Key!'); return; }
+      if (!msg) { alert('Vui lòng nhập câu hỏi!'); return; }
+
+      addMessage(msg, true);
+      userInput.value = '';
+      addMessage('Đang suy nghĩ...', false);
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + key,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'llama3-8b-8192',
+            messages: [{role: 'user', content: msg}]
+          })
+        });
+        const data = await res.json();
+        chatArea.lastChild.remove();
+        addMessage(data.choices[0].message.content, false);
+      } catch(err) {
+        chatArea.lastChild.remove();
+        addMessage('Lỗi kết nối! Kiểm tra lại API Key', false);
+      }
+    }
+
+    function clearChat() {
+      chatArea.innerHTML = '';
+    }
   </script>
 </body>
 </html>

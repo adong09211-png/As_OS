@@ -238,31 +238,232 @@ input[type=range]{width:100%;accent-color:#ec4899}
 <script>
 /* ================= CHUYỂN TRANG ================= */
 const PAGES = {
-  work: {page:'pageWork', topTab:'topWork'},
-  ai:   {page:'pageAI',  bottomNav:'navAI'},
-  admin:{page:'pageAdmin',topTab:'topAdmin'},
-  edit: {page:'pageEdit',bottomNav:'navEdit'}
+  work: { page: 'pageWork', topTab: 'topWork' },
+  ai: { page: 'pageAI', bottomNav: 'navAI' },
+  admin: { page: 'pageAdmin', topTab: 'topAdmin' },
+  edit: { page: 'pageEdit', bottomNav: 'navEdit' }
 };
 
-function switchPage(p){
+function switchPage(p) {
   // Ẩn tất cả trang
-  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
   // Bỏ active tất cả nút trên
-  document.querySelectorAll('.top-tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(e => e.classList.remove('active'));
   // Bỏ active tất cả nút dưới
-  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
 
   // Hiện trang cần
   const target = PAGES[p];
   document.getElementById(target.page).classList.add('active');
-  if(target.topTab) document.getElementById(target.topTab).classList.add('active');
-  if(target.bottomNav) document.getElementById(target.bottomNav).classList.add('active');
+  if (target.topTab) document.getElementById(target.topTab).classList.add('active');
+  if (target.bottomNav) document.getElementById(target.bottomNav).classList.add('active');
 
-  if(p === 'admin') renderUsers();
+  if (p === 'admin') renderUsers();
 }
 
 /* ================= CÔNG VIỆC ================= */
 let tasks = JSON.parse(localStorage.getItem('asniTasks') || '[]');
-function saveTasks(){ localStorage.setItem('asniTasks',JSON.stringify(tasks)); }
-function renderTasks(){
-  const
+function saveTasks() { localStorage.setItem('asniTasks', JSON.stringify(tasks)); }
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  if(!list) return;
+  list.innerHTML = '';
+  tasks.forEach((t, i) => {
+    list.innerHTML += `
+      <div class="task">
+        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
+        <span style="${t.done?'text-decoration:line-through':''}">${t.text}</span>
+        <button onclick="deleteTask(${i})">×</button>
+      </div>
+    `;
+  });
+}
+function addTask() {
+  const input = document.getElementById('taskInput');
+  if(!input || !input.value.trim()) return;
+  tasks.push({text: input.value.trim(), done: false});
+  input.value = '';
+  saveTasks();
+  renderTasks();
+}
+function toggleTask(i) {
+  tasks[i].done = !tasks[i].done;
+  saveTasks();
+  renderTasks();
+}
+function deleteTask(i) {
+  tasks.splice(i, 1);
+  saveTasks();
+  renderTasks();
+}
+
+/* ================= ADMIN PANEL ================= */
+let users = JSON.parse(localStorage.getItem('asniUsers') || '[]');
+function saveUsers() { localStorage.setItem('asniUsers', JSON.stringify(users)); }
+function renderUsers() {
+  const list = document.getElementById('userList');
+  if(!list) return;
+  list.innerHTML = '';
+  users.forEach((u, i) => {
+    list.innerHTML += `
+      <div class="user-card">
+        <div class="user-info">
+          <div class="user-name">${u.name}</div>
+          <div class="user-id">ID: ${u.id}</div>
+        </div>
+        <button class="admin-btn ${u.banned?'unban-btn':'ban-btn'}" onclick="toggleBan(${i})">
+          ${u.banned?'Bỏ cấm':'Cấm'}
+        </button>
+      </div>
+    `;
+  });
+}
+function createUser() {
+  const name = document.getElementById('newUserName');
+  const pass = document.getElementById('newUserPass');
+  if(!name || !pass || !name.value.trim()) return;
+  users.push({
+    id: Date.now(),
+    name: name.value.trim(),
+    password: pass.value,
+    banned: false
+  });
+  name.value = '';
+  pass.value = '';
+  saveUsers();
+  renderUsers();
+}
+function toggleBan(i) {
+  users[i].banned = !users[i].banned;
+  saveUsers();
+  renderUsers();
+}
+
+/* ================= ASNI AI — CHAT & GỬI TẬP ================= */
+let apiKey = localStorage.getItem('groqKey') || '';
+document.getElementById('apiKey')?.addEventListener('input', e => {
+  apiKey = e.target.value;
+  localStorage.setItem('groqKey', apiKey);
+});
+function saveKey() {
+  const keyInput = document.getElementById('apiKey');
+  if(keyInput) {
+    apiKey = keyInput.value;
+    localStorage.setItem('groqKey', apiKey);
+  }
+}
+let attachedFiles = [];
+function handleFileSelect(inputId, chipClass) {
+  const input = document.getElementById(inputId);
+  if(!input || !input.files.length) return;
+  for(let f of input.files) {
+    attachedFiles.push(f);
+    const chip = document.createElement('span');
+    chip.className = 'media-chip';
+    chip.textContent = f.name;
+    chip.innerHTML += '<button>×</button>';
+    chip.querySelector('button').onclick = () => chip.remove();
+    document.getElementById('mediaChip').appendChild(chip);
+  }
+  input.value = '';
+}
+document.getElementById('imgFile').onchange = () => handleFileSelect('imgFile', 'media-chip');
+document.getElementById('vidFile').onchange = () => handleFileSelect('vidFile', 'media-chip');
+document.getElementById('docFile').onchange = () => handleFileSelect('docFile', 'media-chip');
+
+async function sendMessage() {
+  const input = document.getElementById('inputMsg');
+  const chatBox = document.getElementById('chatBox');
+  if(!input || !chatBox) return;
+  const text = input.value.trim();
+  if(!text && attachedFiles.length === 0) return;
+
+  // Thêm tin nhắn người dùng
+  chatBox.innerHTML += `<div class="msg user">${text}</div>`;
+  input.value = '';
+  attachedFiles = [];
+  document.querySelectorAll('.media-chip').forEach(c => c.remove());
+
+  // Phản hồi giả
+  setTimeout(() => {
+    chatBox.innerHTML += `<div class="msg ai">Đã nhận tin nhắn của bạn! ✅</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }, 500);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+function clearChat() {
+  const chatBox = document.getElementById('chatBox');
+  if(chatBox) chatBox.innerHTML = '';
+}
+
+/* ================= AS EDIT — CHỈNH SỬA ẢNH ================= */
+let currentImage = null;
+document.getElementById('fileInput')?.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    currentImage = new Image();
+    currentImage.src = evt.target.result;
+    currentImage.onload = () => {
+      document.getElementById('previewImg').src = evt.target.result;
+      document.getElementById('previewImg').style.display = 'block';
+      document.getElementById('uploadArea').style.display = 'none';
+      document.getElementById('toolsGrid').style.display = 'grid';
+    };
+  };
+  reader.readAsDataURL(file);
+});
+
+let currentTool = null;
+function selectTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function applyFilter(v) {
+  if(!currentImage) return;
+  const img = document.getElementById('previewImg');
+  switch(currentTool) {
+    case 'brightness': img.style.filter = `brightness(${50 + Number(v)*1.5}%)`; break;
+    case 'contrast': img.style.filter = `contrast(${50 + Number(v)*1.5}%)`; break;
+    case 'saturate': img.style.filter = `saturate(${50 + Number(v)*1.5}%)`; break;
+    case 'grayscale': img.style.filter = `grayscale(${Number(v)}%)`; break;
+    case 'blur': img.style.filter = `blur(${Number(v)/10}px)`; break;
+  }
+}
+let flipH = false, flipV = false;
+function toggleFlip(dir) {
+  if(dir === 'flipH') flipH = !flipH;
+  if(dir === 'flipV') flipV = !flipV;
+  const img = document.getElementById('previewImg');
+  img.style.transform = `scaleX(${flipH?-1:1}) scaleY(${flipV?-1:1})`;
+}
+function resetEdit() {
+  document.getElementById('previewImg').style.display = 'none';
+  document.getElementById('uploadArea').style.display = 'block';
+  document.getElementById('toolsGrid').style.display = 'none';
+  document.getElementById('sliderContainer').style.display = 'none';
+  document.getElementById('editActions').style.display = 'none';
+  currentImage = null;
+}
+function saveImage() {
+  const img = document.getElementById('previewImg');
+  if(!img || img.style.display === 'none') return;
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'edited-image.png';
+  a.click();
+}
+
+/* ================= KHỞI TẠO MẶC ĐỊNH ================= */
+document.addEventListener('DOMContentLoaded', function(){
+  switchPage('ai');
+  renderTasks();
+  renderUsers();
+  const savedKey = localStorage.getItem('groqKey');
+  if(savedKey && document.getElementById('apiKey')) {
+    document.getElementById('apiKey').value = savedKey;
+  }
+});
+</script>

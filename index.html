@@ -91,7 +91,41 @@
 </div>
 
 <div id="tab-edit" class="page">
-  <!-- 👉 DÁN TOÀN BỘ ASEDIT CŨ CỦA ÔNG VÀO ĐÂY!!! -->
+  <div class="card">
+    <h2>🎨 AsEdit Studio</h2>
+    
+    <!-- PHẦN 1: AI VẼ ẢNH -->
+    <textarea id="editPrompt" rows="2" placeholder="Mô tả ảnh muốn vẽ bằng tiếng Việt..."></textarea>
+    <button id="genImgBtn" onclick="aiVeAnh()" style="margin-top:8px;">✨ AI Vẽ Ảnh</button>
+    <div id="dichStatus" style="font-size:12px; color:#aaa; margin-top:8px;"></div>
+    <div id="aiImgBox" style="margin-top:10px; text-align:center;"></div>
+
+    <hr style="border-color:#333; margin:16px 0;">
+
+    <!-- PHẦN 2: CHỈNH SỬA ẢNH & VIDEO -->
+    <h3>🎬 Chỉnh Ảnh / Video</h3>
+    <input type="file" id="mediaInput" accept="image/*,video/*" onchange="napMedia(event)" style="margin-bottom:10px;">
+    
+    <div id="previewArea" style="text-align:center; margin-bottom:10px;">
+      <canvas id="editCanvas" style="max-width:100%; border-radius:8px; display:none;"></canvas>
+      <video id="editVideo" controls style="max-width:100%; border-radius:8px; display:none;"></video>
+    </div>
+
+    <!-- Thanh trượt chỉnh màu -->
+    <div id="filterControls" style="display:none; font-size:13px;">
+      <label>☀️ Độ sáng: <span id="valBright">100</span>%</label>
+      <input type="range" id="bright" min="50" max="150" value="100" oninput="apDungBoLoc()" style="width:100%;">
+      
+      <label>🌗 Tương phản: <span id="valContrast">100</span>%</label>
+      <input type="range" id="contrast" min="50" max="150" value="100" oninput="apDungBoLoc()" style="width:100%;">
+      
+      <label>🌈 Độ rực màu: <span id="valSaturate">100</span>%</label>
+      <input type="range" id="saturate" min="0" max="200" value="100" oninput="apDungBoLoc()" style="width:100%;">
+
+      <button onclick="xuatFileEdit()" style="margin-top:10px; background:#10b981;">💾 Lưu Ảnh Đã Chỉnh</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <div class="tab-bar">

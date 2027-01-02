@@ -68,18 +68,17 @@
   <p style="color:#aaa;">Nội dung trang chỉnh sửa ảnh sẽ ở đây...</p>
 </div>
 
-<!-- ✅ MODAL ĐÃ SỬA, display:none NGAY TỪ ĐẦU -->
-<div id="banModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;width:100%;">
+<div id="banModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;pointer-events:none;padding:20px;align-items:center;justify-content:center;">
+  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;width:100%;pointer-events:auto;">
     <h4 style="margin-bottom:12px;color:#facc15;">⚠️ Xác nhận thao tác</h4>
     <input type="password" id="banPass" placeholder="Nhập mật khẩu quản trị..." style="width:100%;padding:10px;border-radius:6px;border:none;background:#1f1f3a;color:#fff;margin-bottom:12px;">
     <div style="display:flex;gap:10px;">
-      <button type="button" onclick="doBan()" style="background:#22c55e;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;">✅ Xác nhận</button>
-      <button type="button" onclick="closeBan()" style="background:#6b7280;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;">❌ Hủy</button>
+      <button type="button" onclick="doBan()" style="background:#22c55e;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;touch-action:manipulation;">✅ Xác nhận</button>
+      <button type="button" onclick="closeBan()" style="background:#6b7280;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;touch-action:manipulation;">❌ Hủy</button>
     </div>
   </div>
 </div>
-
+  
 <div class="bottom-nav">
   <div class="nav-item active" onclick="switchPage('ai')">
     <div>⭐</div>
@@ -211,10 +210,9 @@ async function doBan(){
   }else alert('❌ Mật khẩu sai!');
 }
 
-// === KHỞI TẠO ===
-document.addEventListener('DOMContentLoaded',async ()=>{
-  await checkBanStatus();
+document.addEventListener('DOMContentLoaded',()=>{
   switchPage('work');renderTasks();
+  checkBanStatus().catch(err=>console.log('Supabase chưa sẵn sàng:',err));
 });
 </script>
 </body>

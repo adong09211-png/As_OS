@@ -6,214 +6,313 @@
   <title>As_OS</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
-    body{background:#0f0f23;color:#fff;min-height:100vh;padding-bottom:80px;}
-    .tabs{display:flex;gap:12px;padding:20px;}
-    .tab-btn{padding:12px 24px;border:none;border-radius:12px;font-size:16px;cursor:pointer;}
-    .tab-btn#tabWork{background:#1e5a9e;color:#fff;}
-    .tab-btn#tabAdmin{background:#b8860b;color:#fff;}
-    .tab-btn:not(.active){opacity:0.7;}
-    .page{padding:0 20px;display:none;}
+    :root{--bg:#0f0f23;--card:#1a1a2e;--input:#1f1f3a;--blue:#1e5a9e;--gold:#b8860b;--green:#22c55e;--red:#ef4444;--gray:#6b7280;--text:#fff;--text-muted:#aaa;}
+    body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+    
+    /* Tab trên */
+    .top-tabs{display:flex;gap:12px;padding:20px;}
+    .top-tab{flex:1;padding:14px 20px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;}
+    .top-tab.inactive{background:transparent;color:var(--text-muted);opacity:.7;}
+    .top-tab.work{background:var(--blue);color:#fff;}
+    .top-tab.admin{background:var(--gold);color:#fff;}
+    
+    /* Tab dưới - trang con */
+    .sub-tabs{display:flex;padding:0 20px 16px;gap:10px;}
+    .sub-tab{flex:1;padding:10px;border:none;border-radius:8px;background:transparent;color:var(--text-muted);font-size:15px;cursor:pointer;transition:all .2s;border:1px solid transparent;}
+    .sub-tab.active{background:rgba(255,255,255,.08);color:var(--text);border-color:rgba(255,255,255,.15);}
+    
+    /* Nội dung trang */
+    .page{display:none;padding:0 20px 100px;flex:1;}
     .page.active{display:block;}
-    h2,h3{margin-bottom:16px;}
-    input{width:100%;padding:10px 12px;margin:8px 0;border-radius:8px;border:none;background:#1f1f3a;color:#fff;font-size:15px;}
-    button{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:12px 0;background:#16162e;border-top:1px solid #2a2a4e;}
-    .nav-item{text-align:center;cursor:pointer;opacity:0.6;}
-    .nav-item.active{opacity:1;font-weight:600;}
-    .nav-item div{font-size:22px;margin-bottom:4px;}
-    .visitor-card{padding:12px;margin:8px 0;background:#1a1a2e;border-radius:8px;}
-    .task-item{padding:8px 0;border-bottom:1px solid #2a2a4e;}
-    .ban-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;text-align:center;padding:20px;}
+    
+    /* === ASNI AI === */
+    .ai-key-section{text-align:center;padding:40px 20px;}
+    .ai-key-section h2{margin-bottom:12px;}
+    .ai-key-section p{color:var(--text-muted);margin-bottom:20px;}
+    .chat-container{display:flex;flex-direction:column;height:calc(100vh - 220px);}
+    .chat-messages{flex:1;overflow-y:auto;padding-right:8px;}
+    .message{padding:12px 16px;border-radius:16px;margin-bottom:12px;max-width:85%;line-height:1.5;}
+    .message.user{background:var(--blue);margin-left:auto;border-bottom-right-radius:4px;}
+    .message.ai{background:var(--card);margin-right:auto;border-bottom-left-radius:4px;}
+    .message-img{max-width:200px;border-radius:8px;margin-top:8px;}
+    .chat-input-area{margin-top:16px;}
+    .file-preview{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+    .file-item{background:var(--input);padding:6px 10px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:6px;}
+    .chat-row{display:flex;gap:8px;align-items:flex-end;}
+    .chat-input{flex:1;padding:12px;border-radius:8px;border:none;background:var(--input);color:var(--text);font-size:15px;resize:none;min-height:46px;max-height:120px;}
+    .btn-icon{width:46px;height:46px;border-radius:8px;border:none;background:var(--card);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    .btn-send{background:var(--green);color:#fff;}
+    
+    /* === AsEdit === */
+    .edit-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+    @media(min-width:600px){.edit-grid{grid-template-columns:1fr 1fr;}}
+    .edit-card{background:var(--card);padding:24px;border-radius:12px;}
+    .edit-card h3{margin-bottom:8px;}
+    .edit-card p{color:var(--text-muted);font-size:14px;margin-bottom:16px;}
+    .btn-primary{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:15px;cursor:pointer;width:100%;margin-bottom:8px;}
+    .btn-secondary{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.15);padding:10px 16px;border-radius:8px;font-size:15px;cursor:pointer;width:100%;}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);}
+    .toggle{width:48px;height:26px;border-radius:13px;background:var(--gray);position:relative;cursor:pointer;transition:all .2s;}
+    .toggle.on{background:var(--green);}
+    .toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:all .2s;}
+    .toggle.on::after{transform:translateX(22px);}
+    
+    /* === ADMIN === */
+    .admin-section h2{margin-bottom:16px;}
+    .device-item{background:var(--card);padding:14px;border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+    .device-info strong{display:block;margin-bottom:4px;}
+    .device-info span{font-size:13px;color:var(--text-muted);}
+    .ban-btn{background:rgba(239,68,68,.15);color:var(--red);border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:18px;}
+    .banned{opacity:.5;}
+    .banned .device-info strong::after{content:' — Đã cấm';color:var(--red);font-size:13px;}
+    
+    /* === Chung === */
+    input,textarea{width:100%;padding:12px;border-radius:8px;border:none;background:var(--input);color:var(--text);font-size:15px;}
+    button:active{transform:scale(.98);}
+    .hidden{display:none !important;}
+    
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal{background:var(--card);padding:24px;border-radius:12px;max-width:340px;width:100%;}
+    .modal h3{margin-bottom:16px;color:#facc15;}
+    .modal-buttons{display:flex;gap:10px;margin-top:20px;}
+    .modal-buttons button{flex:1;padding:12px;border-radius:8px;border:none;font-size:15px;cursor:pointer;}
+    .btn-confirm{background:var(--green);color:#fff;}
+    .btn-cancel{background:var(--gray);color:#fff;}
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div id="banScreen" class="ban-screen" style="display:none;">
-  <h1>🔒 THIẾT BỊ NÀY ĐÃ BỊ CẤM</h1>
-  <p style="margin:12px 0;">Bạn không thể truy cập trang web này</p>
+
+<!-- 🔹 Tab trên -->
+<div class="top-tabs">
+  <button type="button" class="top-tab work" id="tabWork" onclick="switchTopTab('work')">🔬 CÔNG VIỆC</button>
+  <button type="button" class="top-tab inactive" id="tabAdmin" onclick="switchTopTab('admin')">👑 ADMIN</button>
 </div>
 
-<div class="tabs">
-  <button type="button" class="tab-btn active" id="tabWork" onclick="switchPage('work')">🔬 Công việc</button>
-  <button type="button" class="tab-btn" id="tabAdmin" onclick="switchPage('admin')">👑 Admin</button>
+<!-- 🔹 Tab dưới - trang con (chỉ hiện trong tab Công việc) -->
+<div class="sub-tabs" id="subTabs">
+  <button type="button" class="sub-tab active" id="subAi" onclick="switchSubTab('ai')">⭐ Asni AI</button>
+  <button type="button" class="sub-tab" id="subEdit" onclick="switchSubTab('edit')">🎨 AsEdit</button>
 </div>
 
-<div class="page active" id="pageWork">
-  <h3>📋 Danh sách công việc</h3>
-  <input type="text" id="taskInput" placeholder="Thêm công việc..." onkeypress="if(event.key==='Enter')addTask()">
-  <button type="button" onclick="addTask()" style="background:#4CAF50;color:#fff;margin-bottom:16px;">+ Thêm</button>
-  <div id="taskList"></div>
-</div>
-
-<div class="page" id="pageAdmin">
-  <h2>👑 Bảng điều khiển Admin</h2>
-  <div id="adminLogin">
-    <p style="margin-bottom:8px;">🔒 Nhập mật khẩu quản trị để xem danh sách</p>
-    <input type="password" id="adminPass" placeholder="Mật khẩu...">
-    <button type="button" onclick="verifyAdmin()" style="background:#7b2cbf;color:#fff;">Xác nhận</button>
+<!-- 🔹 Trang nội dung -->
+<div class="page active" id="pageAi">
+  <!-- Yêu cầu Key -->
+  <div class="ai-key-section" id="aiKeyGate">
+    <h2>🔑 Nhập API Key để sử dụng Asni AI</h2>
+    <p>Key sẽ được lưu trên thiết bị của bạn, lần sau không cần nhập lại</p>
+    <input type="password" id="aiKeyInput" placeholder="Nhập API Key...">
+    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="saveAiKey()">✅ Xác nhận & Bắt đầu</button>
   </div>
-  <div id="adminData" style="display:none;">
-    <h3>📋 Danh sách người dùng</h3>
-    <div id="userList"></div>
-  </div>
-</div>
 
-<div class="page" id="pageAi">
-  <h3>⭐ Asni AI</h3>
-  <p style="color:#aaa;">Nội dung trang AI sẽ ở đây...</p>
-</div>
-
-<div class="page" id="pageEdit">
-  <h3>🎨 AsEdit</h3>
-  <p style="color:#aaa;">Nội dung trang chỉnh sửa ảnh sẽ ở đây...</p>
-</div>
-
-<div id="banModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;pointer-events:none;padding:20px;align-items:center;justify-content:center;">
-  <div style="background:#1a1a2e;padding:24px;border-radius:12px;max-width:320px;width:100%;pointer-events:auto;">
-    <h4 style="margin-bottom:12px;color:#facc15;">⚠️ Xác nhận thao tác</h4>
-    <input type="password" id="banPass" placeholder="Nhập mật khẩu quản trị..." style="width:100%;padding:10px;border-radius:6px;border:none;background:#1f1f3a;color:#fff;margin-bottom:12px;">
-    <div style="display:flex;gap:10px;">
-      <button type="button" onclick="doBan()" style="background:#22c55e;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;touch-action:manipulation;">✅ Xác nhận</button>
-      <button type="button" onclick="closeBan()" style="background:#6b7280;color:#fff;flex:1;border:none;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;touch-action:manipulation;">❌ Hủy</button>
+  <!-- Khung Chat -->
+  <div class="chat-container hidden" id="aiChatArea">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area">
+      <div class="file-preview" id="filePreview"></div>
+      <div class="chat-row">
+        <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt" class="hidden" onchange="previewFiles()">
+        <button type="button" class="btn-icon" onclick="document.getElementById('fileInput').click()" title="Đính kèm tệp">📎</button>
+        <textarea id="messageInput" class="chat-input" placeholder="Nhập tin nhắn..." onkeydown="handleChatKey(event)"></textarea>
+        <button type="button" class="btn-icon btn-send" onclick="sendMessage()">➤</button>
+      </div>
     </div>
   </div>
 </div>
-  
-<div class="bottom-nav">
-  <div class="nav-item active" onclick="switchPage('ai')">
-    <div>⭐</div>
-    <span>Asni AI</span>
+
+<div class="page" id="pageEdit">
+  <h2 style="margin-bottom:20px;">🎨 AsEdit — Công cụ tạo & chỉnh sửa</h2>
+  <div class="edit-grid">
+    <div class="edit-card">
+      <h3>🖼️ Tạo ảnh</h3>
+      <p>Tạo hình ảnh mới từ mô tả văn bản</p>
+      <button type="button" class="btn-primary">Mở công cụ</button>
+    </div>
+    <div class="edit-card">
+      <h3>🎬 Tạo video</h3>
+      <p>Tạo video ngắn từ ý tưởng hoặc ảnh</p>
+      <button type="button" class="btn-primary">Mở công cụ</button>
+    </div>
+    <div class="edit-card">
+      <h3>✂️ Sửa video</h3>
+      <p>Chỉnh sửa, cắt ghép, thêm hiệu ứng...</p>
+      <button type="button" class="btn-primary">Mở công cụ</button>
+    </div>
+    <div class="edit-card">
+      <h3>🤖 AI Edit (Nâng cao)</h3>
+      <p>Sử dụng AI để chỉnh sửa ảnh/video tự động</p>
+      <div class="toggle-row">
+        <span>Bật chế độ AI Edit</span>
+        <div class="toggle" id="aiEditToggle" onclick="toggleAiEdit()"></div>
+      </div>
+      <button type="button" class="btn-secondary" style="margin-top:12px;">Cấu hình AI</button>
+    </div>
   </div>
-  <div class="nav-item" onclick="switchPage('edit')">
-    <div>🎨</div>
-    <span>AsEdit</span>
+</div>
+
+<div class="page" id="pageAdmin">
+  <h2>👑 Quản lý thiết bị</h2>
+  <div id="deviceList"></div>
+</div>
+
+<!-- Modal Xác nhận Cấm/Bỏ cấm -->
+<div class="modal-backdrop" id="banModal">
+  <div class="modal">
+    <h3 id="banModalTitle">⚠️ Xác nhận thao tác</h3>
+    <input type="password" id="banPassInput" placeholder="Nhập mật khẩu quản trị...">
+    <div class="modal-buttons">
+      <button type="button" class="btn-cancel" onclick="closeBanModal()">❌ Hủy</button>
+      <button type="button" class="btn-confirm" id="banModalBtn" onclick="confirmBan()">✅ Xác nhận</button>
+    </div>
   </div>
 </div>
 
 <script>
-// === CẤU HÌNH SUPABASE ===
-const SUPABASE_URL = "https://nabezcemnxkqnjbcrfqe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Xh8QvvsoP0yvmcJi7A7xnA_X-QiNUdM";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_PASS = "ilovecode";
-let banIndex = null;
+// === CẤU HÌNH ===
+const SUPABASE_URL = "";
+const SUPABASE_KEY = "";
+const ADMIN_PASS = "admin123"; // Ông tự đổi
+const supabase = SUPABASE_URL && SUPABASE_KEY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-// Tạo ID thiết bị, lưu vào localStorage để không thay đổi mỗi lần tải trang
-let visitorDeviceId = localStorage.getItem('deviceId');
-if(!visitorDeviceId){
-  visitorDeviceId = Math.random().toString(36).substring(2,15);
-  localStorage.setItem('deviceId',visitorDeviceId);
-}
+// Biến toàn cục
+let banTargetIndex = null;
+let attachedFiles = [];
 
-// Lấy tên thiết bị đơn giản
-function getDeviceName(){
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)) return "Apple iOS";
-  if(/Android/.test(navigator.userAgent)) return "Android";
-  return "Máy tính";
-}
-
-// === TỰ ĐỘNG ĐĂNG KÝ THIẾT BỊ MỚI ===
-async function registerDevice(){
-  const {data} = await supabase.from('visitors').select('*').eq('device_id',visitorDeviceId).single();
-  if(!data){
-    await supabase.from('visitors').insert([
-      {device_id:visitorDeviceId, device_name:getDeviceName(), banned:false}
-    ]);
-  }
-}
-
-// === KIỂM TRA CẤM NGAY KHI TẢI TRANG ===
-async function checkBanStatus(){
-  await registerDevice();
-  const {data} = await supabase.from('visitors').select('banned').eq('device_id',visitorDeviceId).single();
-  if(data && data.banned){
-    document.getElementById('banScreen').style.display = 'flex';
-  }
-}
-
-// === CHUYỂN TRANG ===
-const PAGES = {
-  work: {page:'pageWork',tab:'tabWork',nav:null},
-  admin: {page:'pageAdmin',tab:'tabAdmin',nav:null},
-  ai: {page:'pageAi',tab:null,nav:0},
-  edit: {page:'pageEdit',tab:null,nav:1}
-};
-function switchPage(name){
-  Object.entries(PAGES).forEach(([key,val])=>{
-    document.getElementById(val.page).style.display=key===name?'block':'none';
-    document.getElementById(val.page).classList.toggle('active',key===name);
-    if(val.tab)document.getElementById(val.tab).classList.toggle('active',key===name);
-  });
-  document.querySelectorAll('.bottom-nav .nav-item').forEach((n,i)=>{
-    n.classList.toggle('active',PAGES[name].nav===i);
-  });
-}
-
-// === CÔNG VIỆC ===
-let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
-function saveTasks(){localStorage.setItem('tasks',JSON.stringify(tasks));}
-function renderTasks(){
-  const list=document.getElementById('taskList');
-  list.innerHTML='';
-  tasks.forEach((t,i)=>{
-    list.innerHTML+=`<div class="task-item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"> <span style="${t.done?'text-decoration:line-through;opacity:0.6':''}">${t.text}</span> <button type="button" onclick="delTask(${i})" style="float:right;background:#dc3545;color:#fff;padding:2px 8px;font-size:13px;">×</button></div>`;
-  });
-}
-function addTask(){
-  const inp=document.getElementById('taskInput');
-  if(!inp.value.trim())return;
-  tasks.push({text:inp.value.trim(),done:false});
-  inp.value='';saveTasks();renderTasks();
-}
-function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks();renderTasks();}
-function delTask(i){tasks.splice(i,1);saveTasks();renderTasks();}
-
-// === ADMIN PANEL ===
-async function getVisitors(){
-  const {data} = await supabase.from('visitors').select('*');
-  return data;
-}
-function verifyAdmin(){
-  const inp=document.getElementById('adminPass').value;
-  if(inp===ADMIN_PASS){
-    document.getElementById('adminLogin').style.display='none';
-    document.getElementById('adminData').style.display='block';
-    renderVisitors();
-  }else alert('❌ Mật khẩu sai!');
-}
-async function renderVisitors(){
-  const visitors = await getVisitors();
-  const list=document.getElementById('userList');
-  list.innerHTML='';
-  visitors.forEach((u,i)=>{
-    list.innerHTML+=`<div class="visitor-card"><strong>ID:</strong> ${u.device_id}<br><strong>Thiết bị:</strong> ${u.device_name}<br><button type="button" style="margin-top:8px;padding:6px 14px;background:${u.banned?'#28a745':'#dc3545'};color:#fff;border:none;border-radius:6px;" onclick="openBan(${i})">${u.banned?'✅ Bỏ cấm':'🚫 Cấm'}</button></div>`;
-  });
-}
-function openBan(i){
-  banIndex = i;
-  document.getElementById('banPass').value = '';
-  document.getElementById('banModal').style.display = 'flex';
-}
-function closeBan(){
-  banIndex = null;
-  document.getElementById('banPass').value = '';
-  document.getElementById('banModal').style.display = 'none';
-}
-async function doBan(){
-  const inp=document.getElementById('banPass').value;
-  if(inp===ADMIN_PASS){
-    const visitors = await getVisitors();
-    const target = visitors[banIndex];
-    await supabase.from('visitors').update({banned:!target.banned}).eq('device_id',target.device_id);
-    renderVisitors();closeBan();
-    alert('✅ Thao tác thành công!');
-  }else alert('❌ Mật khẩu sai!');
-}
-
-document.addEventListener('DOMContentLoaded',()=>{
-  switchPage('work');renderTasks();
-  checkBanStatus().catch(err=>console.log('Supabase chưa sẵn sàng:',err));
+// === KHỞI ĐỘNG ===
+document.addEventListener('DOMContentLoaded', () => {
+  checkAiKey();
+  loadDeviceList();
 });
-</script>
-</body>
-</html>
+
+// === TAB ĐỔI TRANG ===
+function switchTopTab(tab) {
+  document.getElementById('tabWork').classList.toggle('inactive', tab !== 'work');
+  document.getElementById('tabAdmin').classList.toggle('inactive', tab !== 'admin');
+  document.getElementById('subTabs').classList.toggle('hidden', tab !== 'work');
+  
+  document.getElementById('pageAi').classList.toggle('active', tab === 'work' && document.getElementById('subAi').classList.contains('active'));
+  document.getElementById('pageEdit').classList.toggle('active', tab === 'work' && document.getElementById('subEdit').classList.contains('active'));
+  document.getElementById('pageAdmin').classList.toggle('active', tab === 'admin');
+}
+
+function switchSubTab(tab) {
+  document.getElementById('subAi').classList.toggle('active', tab === 'ai');
+  document.getElementById('subEdit').classList.toggle('active', tab === 'edit');
+  document.getElementById('pageAi').classList.toggle('active', tab === 'ai');
+  document.getElementById('pageEdit').classList.toggle('active', tab === 'edit');
+}
+
+// === ASNI AI — QUẢN LÝ KEY ===
+function checkAiKey() {
+  const savedKey = localStorage.getItem('asniAiKey');
+  if (savedKey && savedKey.length > 0) {
+    document.getElementById('aiKeyGate').classList.add('hidden');
+    document.getElementById('aiChatArea').classList.remove('hidden');
+  }
+}
+
+function saveAiKey() {
+  const key = document.getElementById('aiKeyInput').value.trim();
+  if (!key) { alert('Vui lòng nhập Key!'); return; }
+  localStorage.setItem('asniAiKey', key);
+  document.getElementById('aiKeyGate').classList.add('hidden');
+  document.getElementById('aiChatArea').classList.remove('hidden');
+  addMessage('Hệ thống', '✅ Key đã được lưu. Bạn có thể bắt đầu trò chuyện!', 'ai');
+}
+
+// === CHAT ===
+function addMessage(sender, content, type, fileUrl = null, fileName = null) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `message ${type}`;
+  div.innerHTML = `<strong>${sender}:</strong><br>${content}`;
+  if (fileUrl) {
+    if (fileUrl.startsWith('data:image')) div.innerHTML += `<img src="${fileUrl}" class="message-img">`;
+    else div.innerHTML += `<div style="margin-top:6px;font-size:13px;opacity:.8">📎 ${fileName}</div>`;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function previewFiles() {
+  const input = document.getElementById('fileInput');
+  const preview = document.getElementById('filePreview');
+  attachedFiles = [];
+  preview.innerHTML = '';
+  for (let file of input.files) {
+    attachedFiles.push(file);
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.textContent = '📎 ' + file.name;
+    preview.appendChild(item);
+  }
+}
+
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if (!text && attachedFiles.length === 0) return;
+  
+  addMessage('Bạn', text || '(Đã gửi tệp)', 'user');
+  input.value = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreview').innerHTML = '';
+  attachedFiles = [];
+  
+  setTimeout(() => {
+    addMessage('Asni AI', 'Đã nhận được tin nhắn của bạn! Đây là phản hồi mẫu. Kết nối API thực tế sẽ được tích hợp sau.', 'ai');
+  }, 600);
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+// === AsEdit ===
+function toggleAiEdit() {
+  const toggle = document.getElementById('aiEditToggle');
+  toggle.classList.toggle('on');
+}
+
+// === ADMIN — DANH SÁCH THIẾT BỊ ===
+function getDeviceId() {
+  let id = localStorage.getItem('deviceId');
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+    localStorage.setItem('deviceId', id);
+  }
+  return id;
+}
+
+function getDeviceName() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad/.test(ua)) return 'Apple iOS';
+  if (/Android/.test(ua)) return 'Android';
+  if (/Windows/.test(ua)) return 'Windows';
+  if (/Mac/.test(ua)) return 'macOS';
+  return 'Thiết bị không xác định';
+}
+
+async function loadDeviceList() {
+  const container = document.getElementById('deviceList');
+  if (!supabase) {
+    container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:20px;">⚡ Chưa kết nối Supabase<br><small>Điền SUPABASE_URL và SUPABASE_KEY để xem danh sách thiết bị</small></p>`;
+    return;
+  }
+  
+  try {
+    const { data, error } = await supabase.from('visitors').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    renderDeviceList(data || []);
+  } catch (err) {
+    container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:20px;">❌ Lỗi tải dữ liệu: ${err.message}</p>`;
+  }
+}
+
+function renderDeviceList(devices) {
+  const container = document.getElementById('deviceList');
+  if (devices.length === 0) {
+    container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:20px;">Chưa có thiết bị nào</p>`;
+    return;
+  }
+  container.innerHTML = devices.map((d, i
